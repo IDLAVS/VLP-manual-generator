@@ -1,211 +1,118 @@
-# VLP Manual HTML Formatter & XML Builder
+# VLP Manual Generator — Redesigned Workspace
 
-## About
+[![CI](https://github.com/IDLAVS/VLP-manual-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/IDLAVS/VLP-manual-generator/actions/workflows/ci.yml)
+[![Docker Publish](https://github.com/IDLAVS/VLP-manual-generator/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/IDLAVS/VLP-manual-generator/actions/workflows/docker-publish.yml)
+[![Image](https://img.shields.io/badge/ghcr.io-idlavs%2Fvlp--manual--generator-2496ED?logo=docker&logoColor=white)](https://github.com/IDLAVS/VLP-manual-generator/pkgs/container/vlp-manual-generator)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
 
-**VLP Manual HTML Formatter & XML Builder** is a self-contained, air-gapped authoring studio built for **VMware Lab Platform (VLP)** instructors and technical manual developers. VLP's rich-text CKEditor frequently injects incompatible Word/Office inline styles, breaks dark-mode contrast with opaque table/list backgrounds, and scatters micro-steps across dozens of legacy XML nodes.
+A self-contained, **air-gapped** authoring studio for **VMware Lab Platform (VLP)** manuals. Write or paste lab content, format it with semantic VLP building blocks, check it in a live VLP preview, and export clean HTML, `content.xml`, or a complete `.zip` package — with no AI, no CDNs, and no internet access required.
 
-This application converts raw text, draft notes, and legacy `content.xml` chapters into standardized, light-and-dark-mode compatible HTML5 snippets (`</> Source` ready) or complete VLP `.zip` archives (`content.xml` + `images/`)—running 100% natively without AI tools or external internet access.
-
-## Release & Pre-Packaged Docker Image (`beta 0.3.7`)
-
-- **Container Registry Image (Pull Directly)**: `docker pull ghcr.io/balbyyo/vlp-manual-generator:latest` (also tagged `0.3.7-beta`)
-- **GitHub Release (`beta 0.3.7`)**: [v0.3.7-beta Release Page](https://github.com/BalbyyO/VLP-manual-generator/releases/tag/v0.3.7-beta)
-- **Direct Packaged Docker Image Download (`.tar`)**: [vlp-manual-generator-0.3.7-beta.tar](https://github.com/BalbyyO/VLP-manual-generator/releases/download/v0.3.7-beta/vlp-manual-generator-0.3.7-beta.tar)
+This repository is a fork of **[BalbyyO/VLP-manual-generator](https://github.com/BalbyyO/VLP-manual-generator)** with a **redesigned user interface**. The formatting engine, server, and file formats are unchanged, so everything you create here is fully compatible with the upstream project.
 
 ---
 
-## Key Features
+## Contents
 
-- **100% Native & Air-Gapped**: Deterministic formatting engine (`public/vlp-formatter.js`) with zero external CDNs, fonts, or AI dependencies.
-- **VLP Split-Screen Scaling & Light/Dark Contrast Isolation**: Master `<style>` uses `table-layout: fixed`, container queries (`@container vlp-manual`), and responsive image/code wrapping so screenshots and data tables fit cleanly inside VLP's 1/3 or 1/2 right-hand taskbar without horizontal clipping, while isolating Light Mode `.theme-light` / `clr-theme="light"` `.step-context` colors from OS dark-mode overrides.
-- **Dark-First UI + High-Contrast Light Mode**: Opens in **Dark Mode** by default for both the Studio UI and VLP Live Preview, with a single top-bar **Dark / Light** toggle and crisp high-contrast Light Mode styling across context boxes, modals, and tables.
-- **Unified Export Submenu (`Export ▾`)**: Consolidates **Export VLP `content.xml`**, **Export VLP Package (`.zip`)**, **Scope** (`Full Manual` / `Current Page`), and student document exports—standalone **`.pdf`** (pure binary PDF with inline screenshots), **Standalone `.html`** (with offline dark/light toggle and embedded base64 screenshots), **`.mdx` Markdown**, **`.rtf` Rich Text**, or browser **Print / Save PDF...**. Full Manual student exports render the **Course Overview** first, followed immediately by the **Contents** table and Chapter 1 across all four formats.
-- **Multi-User Local Accounts, Sessions & Admin Panel (<30 Concurrent Users)**:
-  - **First-User Admin Bootstrap**: The first registered account (or `ADMIN_EMAIL` + `ADMIN_PASSWORD` environment variables) automatically becomes Administrator; subsequent accounts sign in or register according to Admin settings.
-  - **Open WebUI-Style Settings & Admin Panel**: Manage **Account** (Profile, Password, Offline TOTP MFA with scannable QR code & copyable manual setup key, API Keys), **My Projects** (save multiple manuals, switch freely, and resume each project from its last auto-saved state), **Sessions** (private snapshots, Shared Team Manuals, `.json` project backups), **Users** (create, approve pending accounts, assign roles/groups, reset passwords), **Groups**, **Authentication** (`User Access`, `Pending Accounts` custom overlay, `LDAP`, `OAuth / OIDC` config & claim mappings), and **Security Audit**.
-  - **Lightweight Disk Image Persistence**: Uploaded/pasted screenshots are stored once in `/data/images/` and referenced by `/api/images/<filename>` across project saves, autosaves, and snapshots—eliminating `PayloadTooLargeError` even on large manuals with many high-resolution screenshots.
-  - **Hardened Non-Root Container Image**: Built on pinned `alpine:3.24` (`apk upgrade --no-cache` patching `nodejs >= 24.22.3-r0`, `brotli-libs >= 1.2.1-r0`, `libcrypto3/libssl3 >= 3.5.9-r1`, `zlib >= 1.4-r0`), running as non-root `vlp` (`10001:10001`) with `read_only`, `cap_drop: ALL`, `no-new-privileges`, and zero `npm`/`npx`/`corepack`/`yarn` CLI packages in the runtime image.
-  - **Defense-in-Depth Auth, HKDF Crypto & Sandboxed Previews**: Passwords hashed via async salted `scrypt` (`timingSafeEqual`), HKDF-SHA256 domain-separated `enc:v2:` AES-256-GCM PII & secret encryption (seamless `enc:v1:` migration), server-enforced MFA & step-up password checks, TOTP anti-replay, `sandbox="allow-same-origin"` preview isolation with deterministic active-script stripping, magic-byte image checks, `CVE-2026-111497` compressed-body blocking, and strict CSP/CSRF headers.
-  - **Per-User Workspace Isolation + Shared Team Manuals**: Each user's autosave (`IndexedDB` + `/data/users/<id>/sessions/`) is isolated so up to 30 concurrent authors never overwrite each other, with optional publishing to **Shared Team Manuals**.
-- **Strict VLP Spec Compliance**: Implements the Master `<style>` block and layout rules from `vlp-manual-html-formatter.txt` (Course Overview `.course-overview`, Procedural Steps `.lab-wrapper`, `.purpose-card`, `.lab-note`, and semantic inline tags).
-- **Custom Color Theme Swatches Dropdown (Figma Color Combinations)**: Interactive top-bar swatch picker showing multi-dot color previews for all 8 Light/Dark-compatible palettes (`Crimson & Slate`, `Cobalt & Electric Sky`, `Emerald & Mint`, `Royal Indigo & Violet`, `Amber Gold & Obsidian`, `Teal & Coral`, `Rose & Burgundy`, `Cyber Cyan & Neon Slate`) that restyle both the Editor UI and generated HTML `<style>` tokens.
-- **Zoom-Safe Header & Responsive Pane Switcher**: Wrapping top bar plus automatic **Structure | Editor | Preview** tabs on narrow viewports or high browser zoom (`125%`–`200%`).
-- **Rich Text & Semantic Toolbar**: Bold (`Ctrl+B`), Italic (`Ctrl+I`), Underline (`Ctrl+U`), Strikethrough (`Ctrl+Shift+S`), Text Highlight, Bullet/Numbered Lists, plus `UI Target`, `Command`, and `Key Press`.
-- **Interactive Data Tables Everywhere**: Add structured `.vlp-data-table` grids inside individual **Steps**, **Chapters**, or **Overviews** (with optional titles, header rows, `+Row/+Col`), plus automatic table extraction when consolidating legacy Annex C XML chapters.
-- **Multi-System VM Credentials Everywhere**: Add one or multiple Target VM credential blocks (`Target System`, `Username`, `Password`, `Role/IP`) on **Overviews**, **Step Page Headers**, and **inside individual Steps**.
-- **Indented Highlighted Context Box**: Single merged `.step-context` input with theme-matched shading and indentation without forced `"What you are doing:"` / `"Why this matters:"` labels.
-- **Multi-Node XML & ZIP Package Support**: Navigate `Course Overview` → `Chapters` → `Step Pages`, import/export VLP `content.xml` or `.zip` packages, and consolidate legacy Word/CKEditor chapters in one click.
-- **Pre-Made Templates & Live Button Guide**: Four ready-to-use templates plus a built-in **What Every Button Does** guide showing light/dark previews and HTML tags.
-- **Dual Session Persistence**: Resists accidental tab/app closure using instant browser `IndexedDB` auto-save, debounced server disk persistence (`/data/sessions/autosave.json`), `navigator.sendBeacon` on tab hide/close, `beforeunload` protection, named snapshots, and `.json` project backups.
+- [What's different in this fork](#whats-different-in-this-fork)
+- [Quick start with Docker (ghcr.io)](#quick-start-with-docker-ghcrio)
+- [Local development](#local-development)
+- [Configuration](#configuration)
+- [Using the workspace](#using-the-workspace)
+- [Compatibility with upstream](#compatibility-with-upstream)
+- [Project structure](#project-structure)
+- [CI & image publishing](#ci--image-publishing)
+- [Credits & license](#credits--license)
 
 ---
 
-## Visual Interface Tour
+## What's different in this fork
 
-![VLP Manual HTML Formatter 3-Pane Dark Workspace](./docs-site/static/img/screenshots/03-workspace-dark-overview.png)
-*Main 3-pane studio in Dark Mode: Manual Structure tree (left), Course Overview editor & semantic toolbar (center), and Live VLP Preview (right).*
+The upstream app packs many toolbars, badges and `?` buttons into one screen. This fork reorganises it into a calm, high-contrast **two-pane workspace** — editor on the left, live VLP preview on the right — with a collapsible structure sidebar and progressive disclosure everywhere else.
 
-```mermaid
-flowchart LR
-  A["1. Select or Paste Content\n(Templates, Raw Steps, or XML/ZIP)"] --> B["2. Format in Hybrid Editor\n(Toolbar Buttons or **UI** / `cmd` / [[Key]])"]
-  B --> C["3. Attach Screenshots Inline\n(Ctrl+V Paste, Drag & Drop, Upload)"]
-  C --> D["4. Verify in Live Preview\n(Light Mode & VLP Dark Mode)"]
-  D --> E["5. Copy HTML for CKEditor </>\nor Export VLP ZIP"]
+| Area | Redesign |
+| --- | --- |
+| **Top bar** | Only global actions stay visible: title & version, save status, **Undo / Redo**, **Dark / Light + Glass** theme switcher, **Import XML / ZIP**, **Export ▾**. Account, VLP color themes, Templates & Button Guide, Syntax Help, Report Bug and layout controls live in a **`⋯` Settings & More** menu. |
+| **Structure sidebar** | Collapses to an **icon rail** or hides completely (`Ctrl+\`), and is drag-resizable. Package name, language and total pages sit in a collapsible **Package Settings** section; tree rows have clear active states, keyboard navigation and a compact `⋯` menu (Move Up / Move Down / Delete). |
+| **Editor** | One sticky, single-row toolbar. Mode-specific blocks (Course H1, Banner, Tables, Purpose, VM Creds, Step Row, Context, Terminal, Image) are in an **Insert ▾** menu; per-button `?` helpers are replaced by hover tooltips and a single **Syntax Help** drawer. Form sections are **collapsible accordions** (one open at a time), heavy sections **pop out** into a wide panel while the preview stays visible, and step cards **collapse** to a one-line summary. |
+| **Live preview** | Dedicated pane with **Live VLP Preview / HTML / Node XML** tabs, width presets and Light / VLP Dark toggle. Drag to resize, **expand** to full width, or **collapse** to a slim rail (`Ctrl+.`). The footer keeps the image-path selector, character count and **Copy VLP HTML**. |
+| **Themes & contrast** | Crisp **Dark** (default) and **Light** modes plus an optional translucent **Glass** surface style. Measured contrast: body text 14.5:1 (dark) / 17.9:1 (light), secondary text 8.2:1, input borders ≥ 3:1, visible focus rings. |
+| **Small screens** | Below 1024 px the panes become **Structure / Editor / Preview** tabs with no horizontal scrolling. |
+
+Layout, theme and section preferences are remembered per browser (`localStorage`); nothing extra is written into your manuals.
+
+---
+
+## Quick start with Docker (ghcr.io)
+
+The image listens on **port `8080`** inside the container (`EXPOSE 8080`) and stores all data in the **`/data`** volume. Images are published for `linux/amd64` and `linux/arm64`.
+
+### 1. Pull the image
+
+```bash
+docker pull ghcr.io/idlavs/vlp-manual-generator:latest
 ```
 
----
+### 2. Run it
 
-## Interface Navigation Demo (Step-by-Step)
-
-### 1. Top Action Bar & Responsive Navigation
-
-The top bar keeps only the global actions; everything secondary lives in the **`⋯` Settings & More** menu.
-
-| Control | What It Does |
-| --- | --- |
-| **Sidebar toggle** (left of the logo) | Shows / hides the Manual Structure sidebar (`Ctrl+\`). |
-| **Saved (Browser & Disk)** badge | Confirms dual auto-save status (user-scoped `IndexedDB` + `/data/users/<id>/sessions/autosave.json`). |
-| **Undo** / **Redo** | Full edit history (`Ctrl+Z`, `Ctrl+Y` / `Ctrl+Shift+Z`) covering typing bursts, toolbar formatting, tables, credentials, steps, themes, and structural changes. |
-| **Dark / Light** + **Glass** theme switcher | Dark-first toggle switching both the Studio UI and VLP Live Preview between **Dark** (default) and high-contrast **Light** mode, plus an optional translucent **Glass** surface style that works in either mode. |
-| **Import XML / ZIP** | Imports an existing VLP `content.xml` or `.zip` manual package (including `./images/*`). |
-| **Export ▾** submenu | Unified dropdown containing **Scope** (`Full Manual` / `Current Page`), **Export VLP `content.xml`**, **Export VLP Package (`.zip`)**, and student exports (`.pdf`, `.html`, `.mdx`, `.rtf`, **Print / Save PDF...**). |
-| **`⋯` → Account** | Opens the Open WebUI-style Settings & Admin panel (`Account`, **`My Projects`** for multi-manual workspaces, **`Sessions`** for private snapshots / Shared Team Manuals / `.json` backups, `Data Controls`, `Users`, `Groups`, `Authentication`, `Security Audit`). |
-| **`⋯` → VLP Color Theme** | Multi-dot swatch picker for all 8 curated Light/Dark palettes (`Crimson & Slate`, `Cobalt & Electric Sky`, etc.). |
-| **`⋯` → Templates & Button Guide** | Opens the 3-tab modal (**Pre-Made Templates**, **What Every Button Does**, and **Reference Manuals** with **Load Annex B** / **Load Annex C**). Shows the **Button Demo Guide** automatically on startup unless **Do not show this guide automatically on startup** is checked. |
-| **`⋯` → Syntax Help** | Opens the Syntax Help drawer (markup shortcuts + a link to the live demo of every VLP element). |
-| **`⋯` → Report Bug** | Opens a pre-filled GitHub New Issue page (`v0.3.7-beta`, viewport, and theme info); also available under **Account & Admin → About**. |
-| **`⋯` → Layout** | Toggle the sidebar or preview pane (`Ctrl+.`) and reset pane sizes. |
-| **Mobile / Zoom Pane Tabs** (`Structure \| Editor \| Preview`) | Appears automatically on narrow screens (`<= 1024px`) or high browser zoom so each pane remains full-width and usable without horizontal clipping. |
-
-| Color Theme Swatches (8 Light/Dark Palettes) | Unified `Export ▾` Submenu (VLP XML/ZIP & Student Docs) |
-| --- | --- |
-| ![Color Theme Swatches Dropdown](./docs-site/static/img/screenshots/04-color-theme-swatches.png) | ![Unified Export Submenu](./docs-site/static/img/screenshots/08-export-menu.png) |
-
----
-
-### 2. Left Pane — Manual Structure Tree
-
-Mirrors the hierarchical `content.xml` structure (`Manual` → `Chapters` → `Step Pages`):
-
-1. Set the **Manual Package Name** (e.g., `dsac.annexb.lab01`) and **Language** (`en`) in the collapsible **Package Settings** section (which also shows **Total Pages**).
-2. Use the header icons to add a Level 1 **chapter** or a Level 2 procedural step **page**, or start a blank manual.
-3. Click any node in the tree to edit it (or use `↑` / `↓` and `Enter` on the keyboard). Badges show each page's active format:
-   - `OVR` — Course Overview / Introduction (`.course-overview`)
-   - `STP` — Procedural Steps Table (`.lab-wrapper`)
-   - `RAW` — Preserved Legacy / Imported HTML
-4. Hover over a node and open its **`⋯`** menu to **Move Up**, **Move Down**, or **Delete Node**.
-5. Collapse the sidebar to an **icon rail** (`«`) or hide it completely (`Ctrl+\`) for more editor space; drag the gutter to resize it.
-
----
-
-### 3. Center Pane — Hybrid Editor & Formatting Toolbar
-
-#### Switch Page Layout Mode
-Use the segmented control next to the node title:
-- **Course Overview**: Structured builder for Course Title (`<h1>`), Banner Image, Overview paragraphs, optional `<hr class="section-divider" />`, **Instructional Purpose Card** (`.purpose-card`), and **Target VM Credentials Card** (`.lab-note`).
-- **Procedural Steps**: Visual step-row builder (`.lab-table` with themed `.step-badge` counters), optional single merged indented **Step Context** (`.step-context`), **Data Tables** (`.vlp-data-table`), **Multi-System VM Credentials** (`.lab-note`), **Terminal Verification Output** (`.term-box`), and inline screenshots.
-- **Raw / Imported**: Preserves imported/custom HTML verbatim until you click **Convert Page to Procedural Steps** or **Convert Page to Course Overview**.
-
-![Procedural Steps Editor and Live Preview](./docs-site/static/img/screenshots/05-procedural-steps-editor.png)
-*Procedural Steps editor showcasing inline semantic pills, indented shaded `.step-context` blocks, multi-system VM credentials, and real-time VLP Dark Mode preview.*
-
-Each mode's form is split into **collapsible sections** (only the active one stays open). Heavy sections — banner, data tables, section header & intro tables — have a **pop-out** button that opens them in a wide panel while the Live Preview stays visible. Step cards collapse to a one-line summary (with `CTX` / `TBL` / `VM` / `TERM` / `IMG` chips); use **Collapse all / Expand all**, each card's **Add ▾** menu, `↑` / `↓`, and `⋯` (**+ Below**, **Delete**).
-
-#### Apply Rich Text & Semantic Formatting (Toolbar, Shortcuts, or Markup)
-Highlight text inside any editor box (including table cells) and click a toolbar button or press a keyboard shortcut. Hover a button for its tag and shortcut; the toolbar's **Insert ▾** menu holds the mode-specific blocks (Course H1, Banner, + Table, Divider, Purpose, VM Creds / Section H3, + Step Row, + Context, + Terminal, + Image), and **Syntax Help** opens a drawer with markup shortcuts and a live Light/Dark demonstration of every element:
-
-| Toolbar Button | HTML Output | Shortcut / Markup | Use For |
-| --- | --- | --- | --- |
-| **UI Target** | `<span class="ui-target">...</span>` | `**Text**` or `[ui]Text[/ui]` | Buttons, menus, window names, VM names |
-| **Command** | `<code class="cmd-inline">...</code>` | `` `command` `` | CLI commands, tools (`gpedit.msc`, `whoami`), usernames, passwords |
-| **Key Press** | `<kbd class="key-press">... </kbd>` | `[[Key]]` | Keyboard keys & shortcuts (`Enter`, `Windows Key + R`) |
-| **B / I / U / S** | `<strong>`, `<em>`, `<u>`, `<s>` | `Ctrl+B`, `Ctrl+I`, `Ctrl+U`, `Ctrl+Shift+S` | Bold, italic, underline, strikethrough formatting |
-| **Mark** | `<mark class="vlp-highlight">...</mark>` | Toolbar button | Theme-tinted inline text highlighting |
-| **• List / 1. List** | `<ul><li>...</li></ul>`, `<ol>...</ol>` | Toolbar button | Bullet and numbered lists with dark-mode transparency |
-
-> **Note:** Formatting is strictly deterministic—plain text is never auto-tagged unless you apply a toolbar button, keyboard shortcut, or explicit markup.
-
-![Interactive Button Demo Guide Modal](./docs-site/static/img/screenshots/02-button-demo-guide.png)
-*Built-in **What Every Button Does** guide with live Light/Dark previews, HTML tag signatures, and keyboard shortcuts.*
-
-#### Convert Raw Text into Steps
-In **Procedural Steps** mode, the **Raw Text → Procedural Steps Converter (Native, No AI)** starts **hidden by default**—click **Show Converter** when needed (or click **How it works** inside it to open the explanation and live preview inside the **Button Demo Guide**):
-
-```text
-1. Click **Start**, type `gpedit.msc`, and press [[Enter]].
-Context: Opening the Local Group Policy Editor for baseline firewall setup.
-2. Run `whoami` to confirm the active administrative account.
+```bash
+docker run -d \
+  --name vlp-manual-generator \
+  -p 8080:8080 \
+  -v vlp-data:/data \
+  --restart unless-stopped \
+  ghcr.io/idlavs/vlp-manual-generator:latest
 ```
 
-- **No More Mid-Paragraph Line Splits**: Wrapped multi-line paragraphs stay intact inside one step unless separated by a step number (`1.` / `Step 1:`) or blank line, and the **Unwrap wrapped paragraph lines** toggle smoothly rejoins hard line breaks.
-- **Split Modes & Live Validation**: Choose **Smart** (default), **Numbered Steps Only**, **Blank-Line Paragraphs**, or **Line-by-Line**, with live step-count feedback and clear error/warning diagnostics for empty input, raw `%PDF-` / `{\rtf` / XML pastes, or unclosed ```` ```term ```` / inline shortcuts (`**`, `` ` ``, `[[ ]]`).
-- Click **Replace Steps** or **Append Steps**—exact wording is preserved, and `Context:` lines automatically populate the indented shaded `.step-context` block.
+PowerShell (one line):
 
-#### Consolidate Legacy XML Chapters (Annex C Demo)
-1. Open **Templates & Button Guide** → **Reference Manuals** and click **Load Annex C**.
-2. Select any Level 1 Chapter node (such as `Configuring DCUI (Direct Console User Interface)`).
-3. Click **Consolidate Chapter Steps into VLP Table** in the amber banner.
-4. All child micro-steps are cleaned of Word/Office inline styles and zero-width characters, screenshots are mapped 1-to-1 inline inside step cells, and the chapter is standardized into a single `.lab-wrapper` table page.
+```powershell
+docker run -d --name vlp-manual-generator -p 8080:8080 -v vlp-data:/data --restart unless-stopped ghcr.io/idlavs/vlp-manual-generator:latest
+```
 
-![Legacy Annex C Chapter Consolidation](./docs-site/static/img/screenshots/09-chapter-consolidation.png)
-*One-click chapter consolidation banner converting legacy Word/CKEditor micro-steps into a clean `.lab-wrapper` VLP step table.*
+Open **http://localhost:8080**. On first launch you'll be asked to create the **administrator account** (or pre-create it with `ADMIN_EMAIL` / `ADMIN_PASSWORD`, see [Configuration](#configuration)).
 
-#### Attach Screenshots Inline
-- Focus a step's dropzone (or instruction textarea) and press **`Ctrl+V`** to paste from the clipboard, drag-and-drop an image file, or click to browse.
-- Uploaded/pasted screenshots automatically receive a UUID filename (`./images/<uuid>.<ext>`), measure dimensions for `<images>` XML metadata, and persist on disk.
+To use a different host port, change only the left side of the mapping, e.g. `-p 3000:8080` → http://localhost:3000.
 
----
+### Hardened run (matches `docker-compose.yml`)
 
-### 4. Right Pane — Live VLP Preview & Export
+```bash
+docker run -d \
+  --name vlp-manual-generator \
+  -p 8080:8080 \
+  -v vlp-data:/data \
+  --read-only \
+  --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+  --cap-drop ALL \
+  --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --cap-add SETUID --cap-add SETGID \
+  --security-opt no-new-privileges:true \
+  --pids-limit 256 \
+  --restart unless-stopped \
+  ghcr.io/idlavs/vlp-manual-generator:latest
+```
 
-1. Toggle **Live VLP Preview** (updates in-place without jumping back to the top while typing), **HTML (`</>` Source)**, or **Node XML** tabs.
-2. Switch **Light Mode** ↔ **VLP Dark Mode** to verify contrast against VMware Clarity dark selectors and isolated `.theme-light` Light Mode rules.
-3. Use the **VLP Ratio** preview selector (`Auto (100%)`, `VLP 1/3 Taskbar (360px)`, `VLP 1/2 Split (520px)`, `Desktop (900px)`) to verify dynamic image, table (`table-layout: fixed`), and code-block scaling inside VLP's right-hand Split-Screen manual pane.
-4. Choose how images appear in copied HTML via **Copied HTML Images**:
-   - `./images/<uuid>.png (VLP Standard)` — for VLP XML/ZIP manual packages
-   - `Inline Base64 Data URI (Standalone)` — for standalone copy/paste directly into VLP CKEditor
-5. Click **Copy VLP HTML** to copy the self-contained `<style>...</style>` + HTML container snippet.
-6. Drag the gutter between editor and preview to resize it (double-click to reset), **expand** the preview to full width for review, or **collapse** it to a slim rail (`Ctrl+.`). Pane sizes are remembered per browser.
+The container starts as root only long enough to fix `/data` ownership, then drops to the unprivileged `vlp` user (UID/GID `10001`).
 
-![VLP 1/3 Taskbar Split-Screen Preview in Light Mode](./docs-site/static/img/screenshots/07-vlp-split-screen-preview.png)
-*Simulating VLP's 1/3 right-hand split-screen taskbar (`360px`) in isolated Light Mode to confirm zero horizontal clipping.*
+### Docker Compose
 
----
+The repository's [`docker-compose.yml`](./docker-compose.yml) maps `8080:8080`, stores data in `./data`, and applies the hardening above:
 
-### 5. Multi-Manual Workspaces (`My Projects`), Local Accounts & Offline MFA
+```bash
+docker compose pull
+docker compose up -d
+```
 
-Open the **Account / Admin** pill in the top-right corner to switch between multiple manuals in **My Projects** (each active project auto-saves every edit and screenshot so you can pick up right where you left off), manage private snapshots and **Shared Team Manuals** in **Sessions**, or configure local users, groups, and **Offline TOTP MFA** in the Admin Panel.
-
-![My Projects Multi-Manual Workspace](./docs-site/static/img/screenshots/11-my-projects.png)
-*Per-user **My Projects** tab: save multiple manuals, switch freely, and resume any project from its last auto-saved state.*
-
-| First-Run Administrator Bootstrap | Account Settings, Offline TOTP MFA & Admin Sidebar |
-| --- | --- |
-| ![First-Run Administrator Setup](./docs-site/static/img/screenshots/01-first-run-admin-setup.png) | ![Account Settings and Offline MFA](./docs-site/static/img/screenshots/10-account-mfa-admin.png) |
-
----
-
-## Quick Start & Air-Gapped Docker Deployment
-
-### Option 1: Docker Compose (`docker-compose.yaml` Example)
-
-Save this `docker-compose.yaml` anywhere on your system to pull and run the pre-packaged image directly from GitHub Container Registry without cloning the repository:
+Without cloning, save this as `docker-compose.yml` and run the same two commands:
 
 ```yaml
 services:
   vlp-manual-generator:
-    image: ghcr.io/balbyyo/vlp-manual-generator:latest
+    image: ghcr.io/idlavs/vlp-manual-generator:latest
     container_name: vlp-manual-generator
     ports:
       - "8080:8080"
     environment:
       - PORT=8080
       - DATA_DIR=/data
-      # Optional: pre-seed Administrator credentials & master PII encryption key (>= 32 chars)
-      # - APP_SECRET_KEY=replace-with-random-64-char-secret-at-least-32-chars
-      # - ADMIN_EMAIL=admin@lab.local
-      # - ADMIN_PASSWORD=StrongPassword123!
-      # - TRUST_PROXY=false
     volumes:
       - ./data:/data
     cap_drop:
@@ -225,42 +132,172 @@ services:
     restart: unless-stopped
 ```
 
-Start the service:
+### Image tags
+
+| Tag | Meaning |
+| --- | --- |
+| `latest` | Latest build of `main` |
+| `0.3.7-beta` | App version from `package.json` (moves to the newest `main` build of that version) |
+| `sha-<7 chars>` | Exact commit, e.g. `sha-44ad434` — pin this for reproducible deployments |
+
+### Air-gapped hosts
+
+On a connected machine, save the image to a file, copy it across, and load it:
 
 ```bash
-docker compose up -d
+docker pull ghcr.io/idlavs/vlp-manual-generator:latest
+docker save -o vlp-manual-generator.tar ghcr.io/idlavs/vlp-manual-generator:latest
+# copy the .tar to the offline host, then:
+docker load -i vlp-manual-generator.tar
 ```
 
-Open **`http://localhost:8080`** in your browser. On first launch, create the Administrator account (or configure `ADMIN_EMAIL` / `ADMIN_PASSWORD`). User accounts, encrypted PII, sessions, and uploaded screenshots persist across container restarts in `./data` (mapped to `/data` inside the container).
+The app itself makes no outbound network requests.
 
-### Option 2: Air-Gapped Transfer (`beta 0.3.7` Tarball)
-
-Download `vlp-manual-generator-0.3.7-beta.tar` from the [**beta 0.3.7** GitHub Release](https://github.com/BalbyyO/VLP-manual-generator/releases/tag/v0.3.7-beta) (or export locally with `docker save`), transfer it to your offline host, and run:
+### Health check & updates
 
 ```bash
-docker load -i vlp-manual-generator-0.3.7-beta.tar
-docker run -d --name vlp-manual-generator -p 8080:8080 -v vlp_data:/data ghcr.io/balbyyo/vlp-manual-generator:0.3.7-beta
+curl http://localhost:8080/api/health     # {"ok":true,"version":"0.3.7-beta",...}
+docker pull ghcr.io/idlavs/vlp-manual-generator:latest && docker rm -f vlp-manual-generator   # then re-run step 2
 ```
 
-To build and export the tarball yourself from source:
+Your manuals, accounts and images live in the `/data` volume and survive container updates. **Back up `/data`** — it includes `.secret_key`, which encrypts stored personal data.
+
+---
+
+## Local development
+
+Requirements: **Node.js 22+** and **npm** (or Docker).
 
 ```bash
-docker build -t ghcr.io/balbyyo/vlp-manual-generator:0.3.7-beta .
-docker save -o vlp-manual-generator-0.3.7-beta.tar ghcr.io/balbyyo/vlp-manual-generator:0.3.7-beta
-```
-
-### Option 3: Local Node.js & Automated Tests
-
-```bash
+git clone https://github.com/IDLAVS/VLP-manual-generator.git
+cd VLP-manual-generator
 npm install
-npm test
 npm start
+```
+
+The server listens on **http://localhost:8080** (override with `PORT`) and stores data in `./data` (override with `DATA_DIR`). There is no build step: edit files in `public/` and reload the browser.
+
+Run the verification suite (formatter, XML round-trips, exports, auth, security and UI contract checks):
+
+```bash
+npm test
+```
+
+### Build and run from source with Docker
+
+```bash
+docker compose up -d --build
+```
+
+This builds the image from the local `Dockerfile`, tags it `ghcr.io/idlavs/vlp-manual-generator:latest`, and starts it on port `8080`. Stop it with `docker compose down`.
+
+### Keeping up with upstream
+
+```bash
+git remote add upstream https://github.com/BalbyyO/VLP-manual-generator.git   # once
+git fetch upstream
+git merge upstream/main
 ```
 
 ---
 
-## Contributing, Security & License
+## Configuration
 
-- **Contributing**: See [CONTRIBUTING.md](./CONTRIBUTING.md) for local setup, air-gapped design rules, and test requirements.
-- **Security**: See [SECURITY.md](./SECURITY.md) for private vulnerability reporting and security architecture details.
-- **License**: Released under the [MIT License](./LICENSE).
+All settings are optional environment variables.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PORT` | `8080` | HTTP port the server listens on. In Docker keep `8080` and change the host side of `-p` instead. |
+| `DATA_DIR` | `/data` (Docker), `./data` (local) | Where accounts, sessions, projects, images and the encryption key are stored. |
+| `APP_SECRET_KEY` | auto-generated | Master key (≥ 32 characters) for encrypting stored personal data. If unset, a random key is created in `DATA_DIR/.secret_key`. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | — | Pre-create the first administrator on an empty data directory (password ≥ 8 characters). Otherwise you create it in the browser on first launch. |
+| `ADMIN_USERNAME`, `ADMIN_NAME` | from email / `Administrator` | Optional details for the pre-created administrator. |
+| `TRUST_PROXY` | `false` | Set to `true` when running behind a reverse proxy or TLS terminator. |
+
+Example:
+
+```bash
+docker run -d -p 8080:8080 -v vlp-data:/data \
+  -e ADMIN_EMAIL=admin@lab.local -e ADMIN_PASSWORD='change-me-please' \
+  ghcr.io/idlavs/vlp-manual-generator:latest
+```
+
+---
+
+## Using the workspace
+
+1. **Start a manual** — import an existing VLP `content.xml` or `.zip` (**Import XML / ZIP**), load a sample from **`⋯` → Templates & Button Guide → Reference Manuals**, or build one from the sidebar (add chapters and pages).
+2. **Pick a page mode** — **Course Overview** (header, banner, paragraphs, tables, purpose & credential callouts), **Procedural Steps** (numbered VLP lab table with context, tables, VM credentials, terminal output and inline screenshots), or **Raw / Imported** (legacy HTML kept verbatim until you convert it).
+3. **Format** — select text and use the toolbar, a shortcut, or markup: `**UI Target**` or `[ui]…[/ui]`, `` `command` ``, `[[Key]]`. Paste screenshots straight into a step with `Ctrl+V`. Raw numbered text can be turned into steps with the built-in **Raw Text → Procedural Steps Converter**.
+4. **Check** — the live preview updates as you type; switch Light / VLP Dark and the VLP split-screen widths.
+5. **Export** — **Copy VLP HTML** for a single page, or **Export ▾** for `content.xml`, the VLP `.zip` package, or student documents (`.pdf`, `.html`, `.mdx`, `.rtf`, print).
+
+Work is auto-saved to both the browser and the server. Accounts support offline TOTP MFA, multiple projects, snapshots and shared team manuals.
+
+### Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+Z` / `Ctrl+Y` (`Ctrl+Shift+Z`) | Undo / redo |
+| `Ctrl+B` / `Ctrl+I` / `Ctrl+U` | Bold / italic / underline |
+| `Ctrl+Shift+S` | Strikethrough |
+| `Ctrl+V` in a step | Paste a screenshot inline |
+| `Ctrl+\` | Show / hide the structure sidebar |
+| `Ctrl+.` | Show / hide the preview pane |
+| `Esc` | Close the open menu or drawer |
+
+---
+
+## Compatibility with upstream
+
+- **Same engine and server.** `public/vlp-formatter.js` (HTML/XML generation, parsing, consolidation, templates) and `server.js` (API, ZIP and document exports, auth, persistence) are identical to upstream `v0.3.7-beta`.
+- **Same formats.** `content.xml`, VLP `.zip` packages, copied HTML and student exports are interchangeable with the upstream app.
+- **Same data directory.** A `/data` volume from the upstream container works with this image and vice versa.
+- **Verified.** The redesign was checked by running upstream `main` and this fork side by side on the bundled Annex B (ZIP) and Annex C (XML) manuals — every page's generated HTML, Node XML and preview, the `content.xml` export, and the ZIP / HTML / RTF export payloads matched exactly.
+
+The in-app **Report Bug** button opens the upstream issue tracker. For problems with this fork's interface, please use [this repository's issues](https://github.com/IDLAVS/VLP-manual-generator/issues).
+
+---
+
+## Project structure
+
+```text
+server.js                  Express server: API, auth/MFA, persistence, ZIP & document exports
+public/
+  index.html               Workspace markup (icon sprite inline, no external assets)
+  styles.css               Design tokens & styles (Dark / Light / Glass)
+  ui-shell.js              Presentation-only behaviour: panes, resizers, accordions, drawers, menus, tooltips
+  app.js                   Editor state, rendering, import/export wiring, account panels
+  vlp-formatter.js         Deterministic VLP formatting engine (shared with the server)
+test/verify.js             Verification suite (npm test)
+dsac.annexb.lab01-en/      Sample manual (also loadable in the app)
+dsac.annexc.lab01-en/      Sample multi-chapter manual for consolidation
+docs-site/                 Upstream Docusaurus documentation (screenshots show the original layout)
+Dockerfile                 Hardened multi-stage image (non-root, Alpine)
+docker-compose.yml         Hardened Compose service (pull or build)
+.github/workflows/         CI and ghcr.io publishing
+```
+
+---
+
+## CI & image publishing
+
+| Workflow | Runs on | What it does |
+| --- | --- | --- |
+| [`ci.yml`](./.github/workflows/ci.yml) | push / PR to `main` | `npm test`, `npm audit`, docs build, air-gapped non-root container smoke test |
+| [`docker-publish.yml`](./.github/workflows/docker-publish.yml) | push to `main`, manual | Runs `npm test`, builds the image, smoke-tests `/api/health` on port 8080, then pushes `linux/amd64` + `linux/arm64` to `ghcr.io/idlavs/vlp-manual-generator` |
+
+Publishing authenticates with the built-in `GITHUB_TOKEN` (`contents: read`, `packages: write`), so no secrets are needed. To publish manually: **Actions → Docker Publish (ghcr.io) → Run workflow**, or:
+
+```bash
+gh workflow run docker-publish.yml --repo IDLAVS/VLP-manual-generator
+```
+
+---
+
+## Credits & license
+
+- Original project, formatting engine and server: **[BalbyyO/VLP-manual-generator](https://github.com/BalbyyO/VLP-manual-generator)** by BalbyyO. Detailed upstream documentation, release notes and security policy live there and in [`SECURITY.md`](./SECURITY.md) / [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+- Interface redesign: **[IDLAVS/VLP-manual-generator](https://github.com/IDLAVS/VLP-manual-generator)**.
+
+Released under the [MIT License](./LICENSE); the original copyright notice is retained.

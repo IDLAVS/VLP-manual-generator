@@ -1,6 +1,9 @@
 services:
   vlp-manual-generator:
-    image: ghcr.io/balbyyo/vlp-manual-generator:latest
+    # Prebuilt image:      docker compose pull && docker compose up -d
+    # Build from source:   docker compose up -d --build
+    image: ghcr.io/idlavs/vlp-manual-generator:latest
+    build: .
     container_name: vlp-manual-generator
     ports:
       - "8080:8080"
