@@ -64,4 +64,5 @@ jobs:
           test "$PROC_USER" = "vlp"
           docker stop vlp-ci-test
           docker rm vlp-ci-test
-          rm -rf "$DATA_TMP"
+          # The entrypoint chowns /data to vlp (10001), so the runner user needs sudo to clean up.
+          sudo rm -rf "$DATA_TMP"
