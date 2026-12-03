@@ -116,8 +116,7 @@ html[data-ui-surface="glass"]:not([data-ui-theme="light"]) {
   --app-surface-3: rgba(52, 62, 80, 0.6);
   --app-surface-sunken: rgba(6, 9, 15, 0.55);
   --app-overlay: rgba(22, 27, 37, 0.8);
-  --app-menu-bg: rgba(26, 32, 43, 0.97);
-  --app-menu-border: rgba(255, 255, 255, 0.18);
+  /* Dropdown menus keep the solid --app-menu-bg even in Glass, for legibility. */
   --app-border: rgba(255, 255, 255, 0.08);
   --app-border-card: rgba(255, 255, 255, 0.14);
   --app-border-strong: rgba(255, 255, 255, 0.36);
@@ -133,8 +132,6 @@ html[data-ui-surface="glass"][data-ui-theme="light"] {
   --app-surface-3: rgba(255, 255, 255, 0.9);
   --app-surface-sunken: rgba(255, 255, 255, 0.86);
   --app-overlay: rgba(255, 255, 255, 0.86);
-  --app-menu-bg: rgba(255, 255, 255, 0.97);
-  --app-menu-border: rgba(15, 23, 42, 0.18);
   --app-border: rgba(15, 23, 42, 0.09);
   --app-border-card: rgba(15, 23, 42, 0.14);
   --app-border-strong: rgba(15, 23, 42, 0.45);
@@ -747,6 +744,18 @@ kbd {
   padding: 0 12px 0 8px;
   position: relative;
   z-index: 50;
+}
+
+/* Glass blur lives on a pseudo-layer behind the content, so the top bar itself
+   is not a backdrop root: its Export / profile menus stay fully opaque. */
+.topbar::before,
+.pane::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
   -webkit-backdrop-filter: var(--app-blur);
   backdrop-filter: var(--app-blur);
 }
@@ -903,8 +912,6 @@ kbd {
   border-radius: var(--app-radius-lg);
   padding: 6px;
   box-shadow: var(--app-shadow-menu);
-  -webkit-backdrop-filter: var(--app-blur);
-  backdrop-filter: var(--app-blur);
 }
 
 .menu-section-row {
@@ -1138,8 +1145,6 @@ kbd {
   border: 1px solid var(--app-menu-border);
   border-radius: var(--app-radius);
   box-shadow: var(--app-shadow-menu);
-  -webkit-backdrop-filter: var(--app-blur);
-  backdrop-filter: var(--app-blur);
   animation: popIn 0.12s ease-out;
 }
 
@@ -1213,8 +1218,8 @@ kbd {
   border-radius: var(--app-radius-lg);
   overflow: hidden;
   box-shadow: var(--app-shadow-sm);
-  -webkit-backdrop-filter: var(--app-blur);
-  backdrop-filter: var(--app-blur);
+  position: relative;
+  isolation: isolate; /* keeps the ::before blur layer behind pane content */
 }
 
 @media (min-width: 1025px) {
@@ -2069,8 +2074,6 @@ body.is-resizing iframe {
   border: 1px solid var(--app-menu-border);
   border-radius: var(--app-radius-lg);
   box-shadow: var(--app-shadow-menu);
-  -webkit-backdrop-filter: var(--app-blur);
-  backdrop-filter: var(--app-blur);
   animation: popIn 0.12s ease-out;
 }
 
