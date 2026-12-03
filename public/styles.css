@@ -14,7 +14,10 @@
   --app-surface-2: #181d26;        /* cards / accordions */
   --app-surface-3: #212835;        /* hover, raised controls */
   --app-surface-sunken: #0d1117;   /* inputs, code, wells */
-  --app-overlay: #1a1f29;          /* menus, drawers, modals */
+  --app-overlay: #1a1f29;          /* drawers, modals */
+  --app-menu-bg: #1c222d;          /* dropdown menus: always opaque */
+  --app-menu-border: #3d4859;
+  --app-shadow-menu: 0 18px 48px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.35);
 
   /* Lines */
   --app-border: #262e3b;           /* dividers inside surfaces */
@@ -75,6 +78,9 @@ html[data-ui-theme="light"] {
   --app-surface-3: #eef1f5;
   --app-surface-sunken: #ffffff;
   --app-overlay: #ffffff;
+  --app-menu-bg: #ffffff;
+  --app-menu-border: #c3cbd6;
+  --app-shadow-menu: 0 18px 48px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.08);
   --app-border: #e1e5eb;
   --app-border-card: #d2d8e1;
   --app-border-strong: #87919f;    /* 3.2:1 on white */
@@ -110,6 +116,8 @@ html[data-ui-surface="glass"]:not([data-ui-theme="light"]) {
   --app-surface-3: rgba(52, 62, 80, 0.6);
   --app-surface-sunken: rgba(6, 9, 15, 0.55);
   --app-overlay: rgba(22, 27, 37, 0.8);
+  --app-menu-bg: rgba(26, 32, 43, 0.97);
+  --app-menu-border: rgba(255, 255, 255, 0.18);
   --app-border: rgba(255, 255, 255, 0.08);
   --app-border-card: rgba(255, 255, 255, 0.14);
   --app-border-strong: rgba(255, 255, 255, 0.36);
@@ -125,6 +133,8 @@ html[data-ui-surface="glass"][data-ui-theme="light"] {
   --app-surface-3: rgba(255, 255, 255, 0.9);
   --app-surface-sunken: rgba(255, 255, 255, 0.86);
   --app-overlay: rgba(255, 255, 255, 0.86);
+  --app-menu-bg: rgba(255, 255, 255, 0.97);
+  --app-menu-border: rgba(15, 23, 42, 0.18);
   --app-border: rgba(15, 23, 42, 0.09);
   --app-border-card: rgba(15, 23, 42, 0.14);
   --app-border-strong: rgba(15, 23, 42, 0.45);
@@ -888,11 +898,11 @@ kbd {
   max-width: min(340px, calc(100vw - 16px));
   max-height: min(80vh, 560px);
   overflow-y: auto;
-  background: var(--app-overlay);
-  border: 1px solid var(--app-border-card);
+  background: var(--app-menu-bg);
+  border: 1px solid var(--app-menu-border);
   border-radius: var(--app-radius-lg);
   padding: 6px;
-  box-shadow: var(--app-shadow-lg);
+  box-shadow: var(--app-shadow-menu);
   -webkit-backdrop-filter: var(--app-blur);
   backdrop-filter: var(--app-blur);
 }
@@ -998,9 +1008,8 @@ kbd {
   width: 320px;
 }
 
-.more-panel .user-pill-btn {
-  width: 100%;
-  margin-bottom: 4px;
+.more-account-section:has(#btnUserAccount.hidden) {
+  display: none;
 }
 
 .more-panel-footer {
@@ -1011,28 +1020,30 @@ kbd {
   color: var(--app-text-subtle);
 }
 
-/* Color theme list renders inline inside the More panel */
-.more-panel .theme-dropdown {
-  display: block;
-}
-
-.more-panel .theme-dropdown-btn {
-  border: 1px solid var(--app-border-card);
-  background: var(--app-surface-2);
-}
-
-.more-panel .theme-menu-popover {
-  position: static;
-  max-width: none;
-  max-height: none;
+/* VLP color theme selector (preview toolbar, left of Light / VLP Dark) */
+.preview-subbar .theme-dropdown {
+  margin-left: auto;
   min-width: 0;
-  margin-top: 6px;
-  padding: 4px;
-  box-shadow: none;
-  border-radius: var(--app-radius);
-  background: var(--app-surface-sunken);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+}
+
+.theme-dropdown-btn {
+  max-width: 210px;
+  min-width: 0;
+  gap: 7px;
+  font-weight: 600;
+}
+
+/* app.js positions this list with viewport coordinates; anchor it under its
+   button instead so it is never clipped by (or offset inside) the pane. */
+#colorThemeMenu {
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  right: 0 !important;
+  left: auto !important;
+  z-index: 60;
+  width: 290px;
+  max-width: calc(100vw - 24px);
+  max-height: min(60vh, 420px);
 }
 
 .theme-dropdown-btn #colorThemeLabel {
@@ -1123,10 +1134,10 @@ kbd {
   min-width: 196px;
   max-width: 280px;
   padding: 5px;
-  background: var(--app-overlay);
-  border: 1px solid var(--app-border-card);
+  background: var(--app-menu-bg);
+  border: 1px solid var(--app-menu-border);
   border-radius: var(--app-radius);
-  box-shadow: var(--app-shadow-lg);
+  box-shadow: var(--app-shadow-menu);
   -webkit-backdrop-filter: var(--app-blur);
   backdrop-filter: var(--app-blur);
   animation: popIn 0.12s ease-out;
@@ -2054,10 +2065,10 @@ body.is-resizing iframe {
   max-height: min(70vh, 460px);
   overflow-y: auto;
   padding: 6px;
-  background: var(--app-overlay);
-  border: 1px solid var(--app-border-card);
+  background: var(--app-menu-bg);
+  border: 1px solid var(--app-menu-border);
   border-radius: var(--app-radius-lg);
-  box-shadow: var(--app-shadow-lg);
+  box-shadow: var(--app-shadow-menu);
   -webkit-backdrop-filter: var(--app-blur);
   backdrop-filter: var(--app-blur);
   animation: popIn 0.12s ease-out;
@@ -2621,7 +2632,8 @@ body.is-resizing iframe {
   background: var(--app-surface);
 }
 
-.preview-subbar:has(#previewRatioSelect.hidden) {
+/* HTML / XML tabs hide the width + preview-theme controls; keep the color theme. */
+.preview-subbar:has(#previewRatioSelect.hidden) .subbar-label {
   display: none;
 }
 
@@ -2635,7 +2647,7 @@ body.is-resizing iframe {
 }
 
 #previewThemeToggleWrap {
-  margin-left: auto;
+  flex-shrink: 0;
 }
 
 .preview-frame-wrap {
@@ -3105,23 +3117,39 @@ html[data-ui-theme="light"] .code-view {
   border-color: var(--app-accent);
 }
 
-.user-pill-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 1;
-}
-
 .user-pill-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.user-pill-sub {
-  font-size: 11px;
-  font-weight: 500;
+/* Top-right profile pill (trigger for the account & settings menu) */
+.topbar-profile-btn {
+  align-items: center;
+  height: 36px;
+  max-width: 260px;
+  padding: 3px 9px 3px 4px;
+  gap: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.topbar-profile-btn .user-avatar-dot {
+  width: 28px;
+  height: 28px;
+}
+
+.topbar-profile-btn .user-pill-name {
+  max-width: 140px;
+}
+
+.topbar-profile-btn .dropdown-caret {
   color: var(--app-text-muted);
+}
+
+.topbar-profile-btn[aria-expanded="true"] {
+  background: var(--app-surface-3);
+  border-color: var(--app-border-strong);
 }
 
 .user-avatar-dot {
@@ -3822,7 +3850,8 @@ html[data-ui-theme="light"] .code-view {
 }
 
 @media (max-width: 1180px) {
-  .brand-title {
+  .brand-title,
+  .topbar-profile-btn .user-pill-name {
     display: none;
   }
 }
@@ -3894,7 +3923,8 @@ html[data-ui-theme="light"] .code-view {
   }
   #saveStatusText,
   .topbar-sep,
-  .btn-label {
+  .btn-label,
+  .topbar-profile-btn .role-chip {
     display: none;
   }
   #saveStatusBadge {

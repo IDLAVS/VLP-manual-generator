@@ -131,32 +131,22 @@
       </div>
 
       <div id="moreMenuWrap" class="more-menu-wrap">
-        <button type="button" id="btnMoreMenu" class="icon-btn" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenuPanel" aria-label="Settings and more" data-tip="Settings, themes, guide &amp; account">
-          <svg class="ico" aria-hidden="true"><use href="#i-more"></use></svg>
+        <button type="button" id="btnMoreMenu" class="user-pill-btn topbar-profile-btn" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenuPanel" data-tip="Account, guide, bug report &amp; layout">
+          <span id="userAvatarDot" class="user-avatar-dot" aria-hidden="true">A</span>
+          <span id="userDisplayLabel" class="user-pill-name">Account</span>
+          <span id="userRoleChip" class="role-chip">User</span>
+          <svg class="ico ico-sm dropdown-caret" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
         </button>
-        <div id="moreMenuPanel" class="menu-popover more-panel hidden" role="menu" aria-label="Settings and more">
-          <button type="button" id="btnUserAccount" class="user-pill-btn hidden" role="menuitem" title="Account, Sessions &amp; Admin Settings">
-            <span id="userAvatarDot" class="user-avatar-dot">A</span>
-            <span class="user-pill-text">
-              <span id="userDisplayLabel" class="user-pill-name">Account</span>
-              <span class="user-pill-sub">Account, projects &amp; sessions</span>
-            </span>
-            <span id="userRoleChip" class="role-chip">User</span>
-          </button>
-
-          <div class="menu-section-title">VLP color theme</div>
-          <div id="colorThemeDropdown" class="theme-dropdown">
-            <button type="button" id="btnColorTheme" class="menu-item-btn theme-dropdown-btn" aria-haspopup="listbox" aria-expanded="false" title="Color Theme Palette">
-              <span class="menu-item-lead">
-                <span id="colorThemeSwatch" class="theme-swatch-dot" aria-hidden="true"></span>
-                <span id="colorThemeLabel">Crimson &amp; Slate</span>
-              </span>
-              <svg class="ico ico-sm dropdown-caret" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+        <div id="moreMenuPanel" class="menu-popover more-panel hidden" role="menu" aria-label="Account and settings">
+          <div class="more-account-section">
+            <div class="menu-section-title">Account</div>
+            <button type="button" id="btnUserAccount" class="menu-item-btn hidden" role="menuitem" title="Account, Sessions &amp; Admin Settings">
+              <span class="menu-item-lead"><svg class="ico" aria-hidden="true"><use href="#i-user"></use></svg>Account &amp; Settings</span>
+              <span class="float-menu-hint">projects, sessions, admin</span>
             </button>
-            <div id="colorThemeMenu" class="menu-popover theme-menu-popover hidden" role="listbox" aria-label="Color Theme Palette"></div>
+            <div class="menu-divider"></div>
           </div>
 
-          <div class="menu-divider"></div>
           <div class="menu-section-title">Help</div>
           <button type="button" id="btnOpenTemplates" class="menu-item-btn" role="menuitem">
             <span class="menu-item-lead"><svg class="ico" aria-hidden="true"><use href="#i-book"></use></svg>Templates &amp; Button Guide</span>
@@ -740,6 +730,15 @@
           <option value="520">VLP 1/2 Split (520px)</option>
           <option value="900">Desktop (900px)</option>
         </select>
+        <div id="colorThemeDropdown" class="theme-dropdown">
+          <button type="button" id="btnColorTheme" class="btn btn-secondary btn-sm theme-dropdown-btn" aria-haspopup="listbox" aria-expanded="false" data-tip="VLP color theme for the preview and exported HTML">
+            <span class="sr-only">VLP color theme:</span>
+            <span id="colorThemeSwatch" class="theme-swatch-dot" aria-hidden="true"></span>
+            <span id="colorThemeLabel" class="theme-dropdown-label">Crimson &amp; Slate</span>
+            <svg class="ico ico-sm dropdown-caret" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+          </button>
+          <div id="colorThemeMenu" class="menu-popover theme-menu-popover hidden" role="listbox" aria-label="Color Theme Palette"></div>
+        </div>
         <div id="previewThemeToggleWrap" class="segmented segmented-sm" role="group" aria-label="Preview Theme">
           <button type="button" id="themeBtnLight" data-preview-theme="light">Light Mode</button>
           <button type="button" id="themeBtnDark" class="active" data-preview-theme="dark">VLP Dark Mode</button>

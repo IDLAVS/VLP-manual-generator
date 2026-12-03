@@ -31,10 +31,10 @@ The upstream app packs many toolbars, badges and `?` buttons into one screen. Th
 
 | Area | Redesign |
 | --- | --- |
-| **Top bar** | Only global actions stay visible: title & version, save status, **Undo / Redo**, **Dark / Light + Glass** theme switcher, **Import XML / ZIP**, **Export ▾**. Account, VLP color themes, Templates & Button Guide, Syntax Help, Report Bug and layout controls live in a **`⋯` Settings & More** menu. |
+| **Top bar** | Only global actions stay visible: title & version, save status, **Undo / Redo**, **Dark / Light + Glass** theme switcher, **Import XML / ZIP**, **Export ▾**, and your **profile pill** (avatar, name, role). The profile menu holds Account & Settings, Templates & Button Guide, Syntax Help, Report Bug and layout controls. |
 | **Structure sidebar** | Collapses to an **icon rail** or hides completely (`Ctrl+\`), and is drag-resizable. Package name, language and total pages sit in a collapsible **Package Settings** section; tree rows have clear active states, keyboard navigation and a compact `⋯` menu (Move Up / Move Down / Delete). |
 | **Editor** | One sticky, single-row toolbar. Mode-specific blocks (Course H1, Banner, Tables, Purpose, VM Creds, Step Row, Context, Terminal, Image) are in an **Insert ▾** menu; per-button `?` helpers are replaced by hover tooltips and a single **Syntax Help** drawer. Form sections are **collapsible accordions** (one open at a time), heavy sections **pop out** into a wide panel while the preview stays visible, and step cards **collapse** to a one-line summary. |
-| **Live preview** | Dedicated pane with **Live VLP Preview / HTML / Node XML** tabs, width presets and Light / VLP Dark toggle. Drag to resize, **expand** to full width, or **collapse** to a slim rail (`Ctrl+.`). The footer keeps the image-path selector, character count and **Copy VLP HTML**. |
+| **Live preview** | Dedicated pane with **Live VLP Preview / HTML / Node XML** tabs, width presets, the **VLP color theme** selector (e.g. *Crimson & Slate*) and the Light / VLP Dark toggle. Drag to resize, **expand** to full width, or **collapse** to a slim rail (`Ctrl+.`). The footer keeps the image-path selector, character count and **Copy VLP HTML**. |
 | **Themes & contrast** | Crisp **Dark** (default) and **Light** modes plus an optional translucent **Glass** surface style. Measured contrast: body text 14.5:1 (dark) / 17.9:1 (light), secondary text 8.2:1, input borders ≥ 3:1, visible focus rings. |
 | **Small screens** | Below 1024 px the panes become **Structure / Editor / Preview** tabs with no horizontal scrolling. |
 
@@ -226,7 +226,7 @@ docker run -d -p 8080:8080 -v vlp-data:/data \
 
 ## Using the workspace
 
-1. **Start a manual** — import an existing VLP `content.xml` or `.zip` (**Import XML / ZIP**), load a sample from **`⋯` → Templates & Button Guide → Reference Manuals**, or build one from the sidebar (add chapters and pages).
+1. **Start a manual** — import an existing VLP `content.xml` or `.zip` (**Import XML / ZIP**), load a sample from **profile menu → Templates & Button Guide → Reference Manuals**, or build one from the sidebar (add chapters and pages).
 2. **Pick a page mode** — **Course Overview** (header, banner, paragraphs, tables, purpose & credential callouts), **Procedural Steps** (numbered VLP lab table with context, tables, VM credentials, terminal output and inline screenshots), or **Raw / Imported** (legacy HTML kept verbatim until you convert it).
 3. **Format** — select text and use the toolbar, a shortcut, or markup: `**UI Target**` or `[ui]…[/ui]`, `` `command` ``, `[[Key]]`. Paste screenshots straight into a step with `Ctrl+V`. Raw numbered text can be turned into steps with the built-in **Raw Text → Procedural Steps Converter**.
 4. **Check** — the live preview updates as you type; switch Light / VLP Dark and the VLP split-screen widths.
