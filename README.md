@@ -59,17 +59,22 @@ flowchart LR
 
 ### 1. Top Action Bar & Responsive Navigation
 
+The top bar keeps only the global actions; everything secondary lives in the **`⋯` Settings & More** menu.
+
 | Control | What It Does |
 | --- | --- |
+| **Sidebar toggle** (left of the logo) | Shows / hides the Manual Structure sidebar (`Ctrl+\`). |
 | **Saved (Browser & Disk)** badge | Confirms dual auto-save status (user-scoped `IndexedDB` + `/data/users/<id>/sessions/autosave.json`). |
 | **Undo** / **Redo** | Full edit history (`Ctrl+Z`, `Ctrl+Y` / `Ctrl+Shift+Z`) covering typing bursts, toolbar formatting, tables, credentials, steps, themes, and structural changes. |
-| **Color Theme Swatches** dropdown | Custom multi-dot swatch picker in the top bar for all 8 curated Light/Dark palettes (`Crimson & Slate`, `Cobalt & Electric Sky`, etc.). |
-| **Dark / Light** UI toggle | Dark-first toggle switching both the Studio UI and VLP Live Preview between **Dark** (default) and high-contrast **Light** mode. |
-| **Templates & Button Guide** | Opens the 3-tab modal (**Pre-Made Templates**, **What Every Button Does**, and **Reference Manuals** with **Load Annex B** / **Load Annex C**). Shows the **Button Demo Guide** automatically on startup unless **Do not show this guide automatically on startup** is checked. |
+| **Dark / Light** + **Glass** theme switcher | Dark-first toggle switching both the Studio UI and VLP Live Preview between **Dark** (default) and high-contrast **Light** mode, plus an optional translucent **Glass** surface style that works in either mode. |
 | **Import XML / ZIP** | Imports an existing VLP `content.xml` or `.zip` manual package (including `./images/*`). |
 | **Export ▾** submenu | Unified dropdown containing **Scope** (`Full Manual` / `Current Page`), **Export VLP `content.xml`**, **Export VLP Package (`.zip`)**, and student exports (`.pdf`, `.html`, `.mdx`, `.rtf`, **Print / Save PDF...**). |
-| **Report Bug** | Opens a pre-filled GitHub New Issue page (`v0.3.7-beta`, viewport, and theme info) directly from the top bar or **Account & Admin → About**. |
-| **Account / Admin Pill** | Opens the Open WebUI-style Settings & Admin panel (`Account`, **`My Projects`** for multi-manual workspaces, **`Sessions`** for private snapshots / Shared Team Manuals / `.json` backups, `Data Controls`, `Users`, `Groups`, `Authentication`, `Security Audit`). |
+| **`⋯` → Account** | Opens the Open WebUI-style Settings & Admin panel (`Account`, **`My Projects`** for multi-manual workspaces, **`Sessions`** for private snapshots / Shared Team Manuals / `.json` backups, `Data Controls`, `Users`, `Groups`, `Authentication`, `Security Audit`). |
+| **`⋯` → VLP Color Theme** | Multi-dot swatch picker for all 8 curated Light/Dark palettes (`Crimson & Slate`, `Cobalt & Electric Sky`, etc.). |
+| **`⋯` → Templates & Button Guide** | Opens the 3-tab modal (**Pre-Made Templates**, **What Every Button Does**, and **Reference Manuals** with **Load Annex B** / **Load Annex C**). Shows the **Button Demo Guide** automatically on startup unless **Do not show this guide automatically on startup** is checked. |
+| **`⋯` → Syntax Help** | Opens the Syntax Help drawer (markup shortcuts + a link to the live demo of every VLP element). |
+| **`⋯` → Report Bug** | Opens a pre-filled GitHub New Issue page (`v0.3.7-beta`, viewport, and theme info); also available under **Account & Admin → About**. |
+| **`⋯` → Layout** | Toggle the sidebar or preview pane (`Ctrl+.`) and reset pane sizes. |
 | **Mobile / Zoom Pane Tabs** (`Structure \| Editor \| Preview`) | Appears automatically on narrow screens (`<= 1024px`) or high browser zoom so each pane remains full-width and usable without horizontal clipping. |
 
 | Color Theme Swatches (8 Light/Dark Palettes) | Unified `Export ▾` Submenu (VLP XML/ZIP & Student Docs) |
@@ -82,13 +87,14 @@ flowchart LR
 
 Mirrors the hierarchical `content.xml` structure (`Manual` → `Chapters` → `Step Pages`):
 
-1. Set the **Manual Package Name** (e.g., `dsac.annexb.lab01`) and **Language** (`en`).
-2. Click **`+ Chapter`** to add a Level 1 chapter or **`+ Page`** to add a Level 2 procedural step page.
-3. Click any node in the tree to edit it. Badges show each page's active format:
+1. Set the **Manual Package Name** (e.g., `dsac.annexb.lab01`) and **Language** (`en`) in the collapsible **Package Settings** section (which also shows **Total Pages**).
+2. Use the header icons to add a Level 1 **chapter** or a Level 2 procedural step **page**, or start a blank manual.
+3. Click any node in the tree to edit it (or use `↑` / `↓` and `Enter` on the keyboard). Badges show each page's active format:
    - `OVR` — Course Overview / Introduction (`.course-overview`)
    - `STP` — Procedural Steps Table (`.lab-wrapper`)
    - `RAW` — Preserved Legacy / Imported HTML
-4. Hover over a node to move it (`↑` / `↓`) or delete (`×`).
+4. Hover over a node and open its **`⋯`** menu to **Move Up**, **Move Down**, or **Delete Node**.
+5. Collapse the sidebar to an **icon rail** (`«`) or hide it completely (`Ctrl+\`) for more editor space; drag the gutter to resize it.
 
 ---
 
@@ -103,8 +109,10 @@ Use the segmented control next to the node title:
 ![Procedural Steps Editor and Live Preview](./docs-site/static/img/screenshots/05-procedural-steps-editor.png)
 *Procedural Steps editor showcasing inline semantic pills, indented shaded `.step-context` blocks, multi-system VM credentials, and real-time VLP Dark Mode preview.*
 
+Each mode's form is split into **collapsible sections** (only the active one stays open). Heavy sections — banner, data tables, section header & intro tables — have a **pop-out** button that opens them in a wide panel while the Live Preview stays visible. Step cards collapse to a one-line summary (with `CTX` / `TBL` / `VM` / `TERM` / `IMG` chips); use **Collapse all / Expand all**, each card's **Add ▾** menu, `↑` / `↓`, and `⋯` (**+ Below**, **Delete**).
+
 #### Apply Rich Text & Semantic Formatting (Toolbar, Shortcuts, or Markup)
-Highlight text inside any editor box (including table cells) and click a toolbar button or press a keyboard shortcut. Clicking **`?`** next to any button opens a live Light/Dark demonstration:
+Highlight text inside any editor box (including table cells) and click a toolbar button or press a keyboard shortcut. Hover a button for its tag and shortcut; the toolbar's **Insert ▾** menu holds the mode-specific blocks (Course H1, Banner, + Table, Divider, Purpose, VM Creds / Section H3, + Step Row, + Context, + Terminal, + Image), and **Syntax Help** opens a drawer with markup shortcuts and a live Light/Dark demonstration of every element:
 
 | Toolbar Button | HTML Output | Shortcut / Markup | Use For |
 | --- | --- | --- | --- |
@@ -121,7 +129,7 @@ Highlight text inside any editor box (including table cells) and click a toolbar
 *Built-in **What Every Button Does** guide with live Light/Dark previews, HTML tag signatures, and keyboard shortcuts.*
 
 #### Convert Raw Text into Steps
-In **Procedural Steps** mode, the **Raw Text → Procedural Steps Converter (Native, No AI)** starts **hidden by default**—click **Show Converter** when needed (or click **`?`** beside its title to open the explanation and live preview inside the **Button Demo Guide**):
+In **Procedural Steps** mode, the **Raw Text → Procedural Steps Converter (Native, No AI)** starts **hidden by default**—click **Show Converter** when needed (or click **How it works** inside it to open the explanation and live preview inside the **Button Demo Guide**):
 
 ```text
 1. Click **Start**, type `gpedit.msc`, and press [[Enter]].
@@ -157,6 +165,7 @@ Context: Opening the Local Group Policy Editor for baseline firewall setup.
    - `./images/<uuid>.png (VLP Standard)` — for VLP XML/ZIP manual packages
    - `Inline Base64 Data URI (Standalone)` — for standalone copy/paste directly into VLP CKEditor
 5. Click **Copy VLP HTML** to copy the self-contained `<style>...</style>` + HTML container snippet.
+6. Drag the gutter between editor and preview to resize it (double-click to reset), **expand** the preview to full width for review, or **collapse** it to a slim rail (`Ctrl+.`). Pane sizes are remembered per browser.
 
 ![VLP 1/3 Taskbar Split-Screen Preview in Light Mode](./docs-site/static/img/screenshots/07-vlp-split-screen-preview.png)
 *Simulating VLP's 1/3 right-hand split-screen taskbar (`360px`) in isolated Light Mode to confirm zero horizontal clipping.*
